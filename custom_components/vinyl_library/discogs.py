@@ -123,7 +123,10 @@ class DiscogsClient:
                         raise DiscogsUnavailableError(f"Discogs answered HTTP {response.status}")
                     if response.status == 204:
                         return {}
-                    return await response.json()
+                    try:
+                        return await response.json()
+                    except ValueError as err:  # cut short or garbled
+                        raise DiscogsUnavailableError("Unreadable answer from Discogs") from err
             except (aiohttp.ClientError, TimeoutError) as err:
                 raise DiscogsUnavailableError(str(err)) from err
         raise DiscogsUnavailableError("Discogs kept rate limiting the requests")  # pragma: no cover

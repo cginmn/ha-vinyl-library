@@ -244,10 +244,12 @@ describe("the Add tab", () => {
     expect(text()).toContain("were not saved on Discogs");
   });
 
-  it("tells to check the collection when Discogs did not confirm, and keeps what was typed", async () => {
-    const { hass } = makeHass({
-      handlers: { add_record: () => Promise.reject({ code: "add_not_confirmed", message: "timeout" }) },
-    });
+  it.each([
+    ["Discogs did not confirm", { code: "add_not_confirmed", message: "timeout" }],
+    ["the connection to Home Assistant was lost", { code: 3, message: "Connection lost" }],
+    ["something unexpected happened", { code: "unknown_error", message: "Unknown error" }],
+  ])("tells to check the collection when %s, and keeps what was typed", async (_when, error) => {
+    const { hass } = makeHass({ handlers: { add_record: () => Promise.reject(error) } });
     const { panel, search, click, submit, text, $ } = await open(hass);
     await search("x");
     await click(".release");
@@ -257,6 +259,17 @@ describe("the Add tab", () => {
     expect(text()).toContain("check your collection before trying again");
     expect(text()).not.toContain("Added:");
     expect($<HTMLTextAreaElement>('[name="notes"]')!.value).toBe("long text");
+  });
+
+  it("shows hostile text from Discogs as text", async () => {
+    const bad = '"><img src=x onerror="alert(1)"><script>alert(1)</script>';
+    const hostile = release({ title: bad, artist: bad, formats: [bad], labels: [bad], catno: bad, country: bad });
+    const { hass } = makeHass({ handlers: { search_releases: () => ({ more: false, releases: [hostile] }) } });
+    const { search, click, root, text } = await open(hass);
+    await search("x");
+    await click(".release");
+    expect(text()).toContain("onerror");
+    expect(root.querySelectorAll("script, [onerror]")).toHaveLength(0);
   });
 
   it("lets a group choose the account, and forgets the results of the other one", async () => {

@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing } from "lit";
 import { MEDIA_GRADES, SLEEVE_GRADES, type Hass, type Scope } from "../api";
 import { addRecord, searchReleases, type NewRecord, type Release, type SearchBy } from "./api";
-import { ADD, failure } from "./strings";
+import { ADD, addFailure, failure } from "./strings";
 
 type Account = Scope["accounts"][number];
 
@@ -146,7 +146,7 @@ export class VlAddRecords extends LitElement {
       field?.focus();
       field?.select();
     } catch (err) {
-      this._error = failure(err);
+      this._error = addFailure(err);
     } finally {
       this._adding = false;
     }

@@ -42,6 +42,15 @@ const FAILURES: Record<string, string> = {
   invalid_format: "This search is not valid.",
 };
 
+/** The failures after which nothing was added for sure. */
+const NOTHING_ADDED = ["token_rejected", "unknown_release", "account_unavailable", "unauthorized", "invalid_format"];
+
+/** After any other failure, a lost connection included, the copy may exist: never invite a blind retry. */
+export function addFailure(err: unknown): string {
+  const code = String((err as { code?: unknown } | null)?.code);
+  return NOTHING_ADDED.includes(code) ? failure(err) : FAILURES.add_not_confirmed;
+}
+
 /** Plain words for a failure: its code when it is a known one, else what the server said. */
 export function failure(err: unknown): string {
   const { code, message } = (err ?? {}) as { code?: string; message?: string };

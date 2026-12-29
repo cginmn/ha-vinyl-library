@@ -266,6 +266,7 @@ async def test_the_collection_is_read_again_when_the_new_copy_cannot_be(
         ({"status": 500}, "add_not_confirmed"),
         ({"exc": TimeoutError()}, "add_not_confirmed"),
         ({"status": 201, "json": {}}, "add_not_confirmed"),
+        ({"status": 201, "text": '{"instance_'}, "add_not_confirmed"),
     ],
 )
 async def test_an_add_that_fails_says_whether_discogs_may_have_done_it_and_is_not_repeated(
@@ -358,3 +359,17 @@ async def test_only_an_administrator_can_search_or_add(
 
     assert searched["error"]["code"] == added["error"]["code"] == "unauthorized"
     assert len(aioclient_mock.mock_calls) == before
+
+
+async def test_a_garbled_answer_after_the_add_is_not_a_failure_to_add(
+    hass: HomeAssistant, hass_ws_client, aioclient_mock: AiohttpClientMocker
+) -> None:
+    mock_collection(aioclient_mock)
+    await add_account(hass)
+    aioclient_mock.post(ADD, status=201, json={"instance_id": 9})
+    aioclient_mock.post(f"{FIELDS}/3", status=200, text="{")
+    aioclient_mock.get(COPIES, text="{")
+
+    answer = await _add(hass_ws_client, hass, notes="A gift")
+
+    assert answer["result"] == {"key": f"{ACCOUNT}:9", "details_saved": False}

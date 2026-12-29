@@ -25,6 +25,8 @@ from .models import (
 API_URL = "https://api.discogs.com"
 USER_AGENT = "ha-vinyl-library/0.1 +https://github.com/vistorx/ha-vinyl-library"
 PAGE_SIZE = 100
+SEARCH_SIZE = 25
+UNCATEGORIZED_FOLDER = 1  # where Discogs' own Add button puts a new copy
 MAX_REQUESTS_PER_MINUTE = 60
 RATE_LIMIT_PERIOD = 60.0
 MAX_RATE_LIMIT_RETRIES = 3
@@ -175,6 +177,52 @@ class DiscogsClient:
             f"/users/{username}/collection/folders/{record.folder_id}/releases/"
             f"{record.release_id}/instances/{record.instance_id}",
         )
+
+    # ----- adding (this fork only)
+    async def async_search_releases(
+        self, params: dict[str, str], page: int = 1
+    ) -> tuple[list[dict[str, Any]], bool]:
+        """One page of the catalogue search, and whether there are more."""
+        data = await self._get(
+            "/database/search",
+            {**params, "type": "release", "per_page": SEARCH_SIZE, "page": page},
+        )
+        try:
+            return list(data["results"]), data["pagination"]["pages"] > page
+        except (KeyError, TypeError) as err:
+            raise DiscogsUnavailableError("Unusable search answer") from err
+
+    async def async_add_release(self, username: str, release_id: int) -> int:
+        """Add one copy of a Release; returns the instance id of the new copy."""
+        data = await self._request(
+            "POST",
+            f"/users/{username}/collection/folders/{UNCATEGORIZED_FOLDER}/releases/{release_id}",
+        )
+        try:
+            return int(data["instance_id"])
+        except (KeyError, TypeError, ValueError) as err:
+            raise DiscogsUnavailableError("Unusable answer when adding a release") from err
+
+    async def async_set_new_copy_field(
+        self, username: str, release_id: int, instance_id: int, field_id: int, value: str
+    ) -> None:
+        """Write one field of a copy that was just added, before there is a Record for it."""
+        await self._request(
+            "POST",
+            f"/users/{username}/collection/folders/{UNCATEGORIZED_FOLDER}/releases/"
+            f"{release_id}/instances/{instance_id}/fields/{field_id}",
+            body={"value": value},
+        )
+
+    async def async_get_copies(
+        self, username: str, account_id: str, release_id: int
+    ) -> list[Record]:
+        """Every copy of one Release in the Collection."""
+        data = await self._get(f"/users/{username}/collection/releases/{release_id}")
+        try:
+            return [_record_from_item(item, account_id) for item in data["releases"]]
+        except (KeyError, TypeError) as err:
+            raise DiscogsUnavailableError("Unusable collection answer") from err
 
 
 def _retry_after(response: aiohttp.ClientResponse) -> float:

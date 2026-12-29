@@ -15,9 +15,11 @@
 
 # Vinyl Library
 
+> **This is a personal fork** of [vistorx/ha-vinyl-library](https://github.com/vistorx/ha-vinyl-library). It has an extra **Add** tab to find a release on Discogs and add it to your collection without leaving Home Assistant ([why](docs/adr/fork-0001-adding-records-here.md)). The buttons and links below install the original, not this fork.
+
 A Home Assistant integration that turns your **Discogs** vinyl collection into something you use every day: browse it, pick what to play, log what you listened to, get stats, rediscover the records you rarely or never play and see how to put them away.
 
-Discogs stays the source of truth: your collection, grades and notes are read from and written to Discogs. Home Assistant only keeps a cache, plus the listening log, which Discogs cannot hold. Adding records is done on Discogs, which does it very well: they show up here at the next refresh.
+Discogs stays the source of truth: your collection, grades and notes are read from and written to Discogs. Home Assistant only keeps a cache, plus the listening log, which Discogs cannot hold. Records can be added from the **Add** tab of this fork, or on Discogs: those show up here at the next refresh.
 
 Made for a private collector, not a library: nothing to describe, nothing to configure. Add your Discogs token and the sidebar panel is ready.
 
@@ -35,6 +37,7 @@ Vinyl Library is not in the official catalog yet, so this button needs your GitH
 | **Pick** | Can't decide? Pick a record with the same filters, or ask for a **rediscovery**: something never played, or played longest ago. |
 | **Shelving** | Shows how to put your records away, shelf by shelf, with where each shelf starts and stops. |
 | **Stats** | Totals, share of records never played, plays per week, month and year, top records, artists and genres. |
+| **Add** (this fork, administrators) | Search Discogs by title, artist, barcode or catalog number, choose the pressing, set its condition and notes, and add it to your collection. |
 
 ## Screenshots
 

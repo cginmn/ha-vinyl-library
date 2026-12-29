@@ -1503,13 +1503,15 @@ describe("filters: the same everywhere, filled with what the collection really h
   });
 });
 
-describe("adding records is no longer done here", () => {
-  it("has no add tab, not even for an administrator", async () => {
-    const { hass } = makeHass({ admin: true });
+describe("the add tab of this fork", () => {
+  it.each([
+    [true, 5],
+    [false, 4],
+  ])("is one more tab for an administrator only (admin: %s)", async (admin, tabs) => {
+    const { hass } = makeHass({ admin });
     const panel = await mount(hass);
 
-    expect($(panel, '[data-tab="add"]')).toBeNull();
-    expect($$(panel, "nav button")).toHaveLength(4);
+    expect($$(panel, "nav button")).toHaveLength(tabs);
   });
 });
 

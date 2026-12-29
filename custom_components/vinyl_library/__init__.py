@@ -12,6 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 
+from .adding import async_register_add_commands
 from .api import async_register_commands
 from .const import CONF_API_TOKEN, DOMAIN
 from .coordinator import CollectionCoordinator, VinylLibraryConfigEntry
@@ -38,6 +39,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     hass.data[LIBRARY_KEY] = library
     _schedule_night_picks(hass, library)
     async_register_commands(hass)
+    async_register_add_commands(hass)
 
     async_register_services(hass)
     await async_register_panel(hass)

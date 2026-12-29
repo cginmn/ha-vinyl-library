@@ -20,9 +20,11 @@ import { translator, type Key } from "./i18n";
 import { resolveLanguage } from "./locales/resolve";
 import { plural } from "./plural";
 import "./multiselect";
+import "./add/add-records";
+import { ADD } from "./add/strings";
 import { pickCardStyles, renderPickCard, renderRecordLines, type PickCardText } from "./pick-card";
 
-type Tab = "collection" | "pick" | "shelving" | "stats";
+type Tab = "collection" | "pick" | "shelving" | "stats" | "add";
 const PAGE = 50;
 const SHEET_MARK = "vinylSheet";
 const VIEW_KEY = "vinyl_library.view";
@@ -605,7 +607,7 @@ export class VinylLibraryPanel extends LitElement {
         <nav>
           ${this._tabButton("collection", "tabCollection")}
           ${this._tabButton("pick", "tabPick")} ${this._tabButton("shelving", "tabShelving")}
-          ${this._tabButton("stats", "tabStats")}
+          ${this._tabButton("stats", "tabStats")} ${this.admin ? this._addTabButton() : nothing}
         </nav>
         ${this._error ? html`<p class="error">${this._error}</p>` : nothing}
         ${this._message ? html`<p class="message">${this._message}</p>` : nothing}
@@ -613,6 +615,7 @@ export class VinylLibraryPanel extends LitElement {
         ${this._tab === "pick" ? this._renderPick() : nothing}
         ${this._tab === "shelving" ? this._renderShelving() : nothing}
         ${this._tab === "stats" ? this._renderStats() : nothing}
+        ${this._tab === "add" && this.admin ? this._renderAdd() : nothing}
         ${this._selected ? this._renderDetail(this._selected) : nothing}
       </div>
     `;
@@ -626,6 +629,22 @@ export class VinylLibraryPanel extends LitElement {
     >
       ${this.t(label)}
     </button>`;
+  }
+
+  // ---------- adding (this fork only: everything else about it is in ./add)
+  private _addTabButton() {
+    return html`<button class="tab ${this._tab === "add" ? "active" : ""}" data-tab="add" @click=${() => this._goTab("add")}>
+      ${ADD.tab}
+    </button>`;
+  }
+
+  private _renderAdd() {
+    return html`<vl-add-records
+      .hass=${this.hass}
+      .accounts=${this._scopes.find((s) => s.key === this._scope)?.accounts ?? []}
+      @vl-added=${() => this._run(() => this._loadFacets())}
+      @vl-open=${(e: CustomEvent<{ key: string }>) => this._openRecord(e.detail.key)}
+    ></vl-add-records>`;
   }
 
   private _setView(view: "grid" | "list") {
